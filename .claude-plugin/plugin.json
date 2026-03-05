@@ -1,0 +1,9 @@
+{
+  "name": "sound-alerts",
+  "description": "Plays a sound when Claude completes a task or asks for feedback",
+  "version": "1.0.0",
+  "author": {
+    "name": "Sohit Kumar"
+  },
+  "license": "MIT"
+}

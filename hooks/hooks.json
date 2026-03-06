@@ -1,12 +1,12 @@
 {
-  "description": "Sound alerts: plays Glass.aiff when Claude stops (task done or question asked), Ping.aiff when idle",
+  "description": "Sound + colour alerts: plays Glass.aiff and flashes the terminal green when Claude finishes a task; plays Ping.aiff and flashes amber when Claude needs attention.",
   "hooks": {
     "Stop": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "afplay /System/Library/Sounds/Glass.aiff",
+            "command": "bash \"$HOME/.claude/plugins/cache/local/sound-alerts/1.0.0/hooks/on-stop.sh\"",
             "async": true
           }
         ]
@@ -18,7 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "afplay /System/Library/Sounds/Ping.aiff",
+            "command": "bash \"$HOME/.claude/plugins/cache/local/sound-alerts/1.0.0/hooks/on-notify.sh\"",
             "async": true
           }
         ]
@@ -28,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "afplay /System/Library/Sounds/Ping.aiff",
+            "command": "bash \"$HOME/.claude/plugins/cache/local/sound-alerts/1.0.0/hooks/on-notify.sh\"",
             "async": true
           }
         ]

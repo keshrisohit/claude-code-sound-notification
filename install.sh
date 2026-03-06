@@ -26,6 +26,9 @@ done
 mkdir -p "$PLUGIN_DIR/.claude-plugin" "$PLUGIN_DIR/hooks"
 cp "$SCRIPT_DIR/.claude-plugin/plugin.json" "$PLUGIN_DIR/.claude-plugin/plugin.json"
 cp "$SCRIPT_DIR/hooks/hooks.json"            "$PLUGIN_DIR/hooks/hooks.json"
+cp "$SCRIPT_DIR/hooks/on-stop.sh"            "$PLUGIN_DIR/hooks/on-stop.sh"
+cp "$SCRIPT_DIR/hooks/on-notify.sh"          "$PLUGIN_DIR/hooks/on-notify.sh"
+chmod +x "$PLUGIN_DIR/hooks/on-stop.sh" "$PLUGIN_DIR/hooks/on-notify.sh"
 
 # ── 4. Ensure ~/.claude/settings.json exists ─────────────────────────────────
 if [[ ! -f "$SETTINGS" ]]; then
@@ -34,17 +37,21 @@ fi
 
 # ── 5. Inject hooks using Python (built-in, no deps) ─────────────────────────
 python3 - "$SETTINGS" <<'PYEOF'
-import json, sys
+import json, os, sys
 
 path = sys.argv[1]
 with open(path) as f:
     cfg = json.load(f)
 
+plugin_dir = os.path.expanduser("~/.claude/plugins/cache/local/sound-alerts/1.0.0/hooks")
+stop_cmd   = f'bash "{plugin_dir}/on-stop.sh"'
+notify_cmd = f'bash "{plugin_dir}/on-notify.sh"'
+
 new_hooks = {
     "Stop": [
         {
             "hooks": [
-                {"type": "command", "command": "afplay /System/Library/Sounds/Glass.aiff", "async": True}
+                {"type": "command", "command": stop_cmd, "async": True}
             ]
         }
     ],
@@ -52,13 +59,13 @@ new_hooks = {
         {
             "matcher": "idle_prompt",
             "hooks": [
-                {"type": "command", "command": "afplay /System/Library/Sounds/Ping.aiff", "async": True}
+                {"type": "command", "command": notify_cmd, "async": True}
             ]
         },
         {
             "matcher": "permission_prompt",
             "hooks": [
-                {"type": "command", "command": "afplay /System/Library/Sounds/Ping.aiff", "async": True}
+                {"type": "command", "command": notify_cmd, "async": True}
             ]
         }
     ]
@@ -121,6 +128,6 @@ print("✅  installed_plugins.json updated")
 PYEOF
 
 echo ""
-echo "🔊  Sound Alerts installed! Restart Claude Code to activate."
-echo "    Glass.aiff  →  Claude finishes a task (Stop)"
-echo "    Ping.aiff   →  Claude needs your attention (Notification)"
+echo "🔊  Sound + Colour Alerts installed! Restart Claude Code to activate."
+echo "    Stop event        →  Glass.aiff  + terminal flashes green"
+echo "    Notification      →  Ping.aiff   + terminal flashes amber"

@@ -15,7 +15,7 @@ A Claude Code plugin that plays macOS system sounds so you know when Claude fini
 ## Install
 
 ```bash
-git clone https://github.com/your-username/sound-alerts  # or copy the folder
+git clone https://github.com/keshrisohit/claude-code-sound-notification  # or copy the folder
 cd sound-alerts
 ./install.sh
 ```

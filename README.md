@@ -1,36 +1,76 @@
 # sound-alerts
 
-A Claude Code plugin that plays a sound when Claude completes a task or asks for your feedback.
-
-## What it does
+A Claude Code plugin that plays macOS system sounds so you know when Claude finishes or needs your attention — without watching the screen.
 
 | Event | Sound | When |
 |-------|-------|------|
-| `Stop` | `Glass.aiff` | Claude finishes responding (task done or asked a question) |
-| `Notification: idle_prompt` | `Ping.aiff` | Claude waiting for your input 60+ seconds |
-| `Notification: permission_prompt` | `Ping.aiff` | Claude needs your permission for a tool |
+| Task complete | `Glass.aiff` | Claude stops responding |
+| Needs attention | `Ping.aiff` | Claude is waiting for input or permission |
 
 ## Requirements
 
-- macOS (uses `afplay` and built-in system sounds)
+- macOS (uses `afplay` + built-in system sounds)
 - Claude Code
 
 ## Install
 
 ```bash
-claude plugin install /path/to/sound-alerts
+git clone https://github.com/your-username/sound-alerts  # or copy the folder
+cd sound-alerts
+./install.sh
 ```
 
-Or copy the folder and register manually in `~/.claude/plugins/installed_plugins.json`.
+Then **restart Claude Code**. That's it.
 
-Restart Claude Code after installation.
+The script is idempotent — safe to run again after updates.
+
+## How it works
+
+Claude Code supports [hooks](https://docs.anthropic.com/en/docs/claude-code/hooks) — shell commands triggered on specific events. This plugin registers two:
+
+```
+Stop         → afplay /System/Library/Sounds/Glass.aiff
+Notification → afplay /System/Library/Sounds/Ping.aiff
+```
+
+> **Why `install.sh` instead of just `claude plugin install`?**
+>
+> Claude Code's local plugin loader registers the plugin but does **not** automatically apply hooks from the plugin's `hooks/hooks.json`. The hooks must be present in `~/.claude/settings.json` directly. The install script handles this merge automatically.
+
+## Uninstall
+
+Remove the `hooks` block from `~/.claude/settings.json` and delete `"sound-alerts@local"` from `enabledPlugins`. Or run:
+
+```bash
+python3 -c "
+import json, pathlib
+p = pathlib.Path.home() / '.claude/settings.json'
+cfg = json.loads(p.read_text())
+cfg.pop('hooks', None)
+cfg.get('enabledPlugins', {}).pop('sound-alerts@local', None)
+p.write_text(json.dumps(cfg, indent=2) + '\n')
+print('Uninstalled')
+"
+```
+
+## Customise sounds
+
+Edit `~/.claude/settings.json` and swap the sound filenames. Available macOS sounds:
+
+```
+Basso  Blow  Bottle  Frog  Funk  Glass  Hero  Morse  Ping  Pop  Purr  Sosumi  Submarine  Tink
+```
+
+All live in `/System/Library/Sounds/`.
 
 ## Structure
 
 ```
 sound-alerts/
 ├── .claude-plugin/
-│   └── plugin.json    # plugin metadata
-└── hooks/
-    └── hooks.json     # hook configuration
+│   └── plugin.json     # plugin metadata
+├── hooks/
+│   └── hooks.json      # hook definitions (reference — applied by install.sh)
+├── install.sh          # one-command setup
+└── README.md
 ```
